@@ -28,6 +28,15 @@ var (
 		WithLogLevelForModFromEnv(),
 	}
 
+	// CLI keeps diagnostics separate from the command's standard output.
+	CLI = []Option{
+		WithWriter(os.Stderr),
+		WithLogLevelFromEnv(),
+		WithLogLevel7(),
+		WithoutTimestamp(),
+		WithLogLevelForModFromEnv(),
+	}
+
 	// Preset for CloudWatch logging
 	CloudWatch = []Option{
 		WithLogLevelFromEnv(),
