@@ -22,6 +22,8 @@ func New(opts ...Option) *slog.Logger {
 
 	if preset, has := os.LookupEnv("CONFIG_LOG_PROFILE"); has {
 		switch preset {
+		case "CLI":
+			return slog.New(NewCLIHandler(opts...))
 		case "CloudWatch":
 			return slog.New(NewJSONHandler(opts...))
 		default:

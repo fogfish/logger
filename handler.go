@@ -22,6 +22,25 @@ import (
 	"github.com/fogfish/logger/v3/internal/trie"
 )
 
+// NewCLIHandler writes one line of plain text per record to standard error.
+// Explicit options override the CLI defaults.
+func NewCLIHandler(opts ...Option) slog.Handler {
+	config := defaultOpts(CLI...)
+	for _, opt := range opts {
+		opt(config)
+	}
+
+	h := slog.NewTextHandler(config.writer, &slog.HandlerOptions{
+		AddSource:   config.addSource,
+		Level:       config.level,
+		ReplaceAttr: config.attributes.handle,
+	})
+	if config.trie == nil {
+		return h
+	}
+	return &modTrieHandler{Handler: h, trie: config.trie}
+}
+
 // JSON logger handler
 func NewJSONHandler(opts ...Option) slog.Handler {
 	config := defaultOpts(CloudWatch...)

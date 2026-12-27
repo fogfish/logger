@@ -11,9 +11,37 @@ package logger
 import (
 	"bytes"
 	"log/slog"
+	"os"
 	"strings"
 	"testing"
 )
+
+func TestCLIProfile(t *testing.T) {
+	// An explicit Lambda environment takes priority over CONFIG_LOG_PROFILE.
+	t.Setenv("AWS_LAMBDA_FUNCTION_NAME", "")
+	if err := os.Unsetenv("AWS_LAMBDA_FUNCTION_NAME"); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CONFIG_LOG_PROFILE", "CLI")
+	t.Setenv("CONFIG_LOG_LEVEL", "INFO")
+
+	if defaultOpts(CLI...).writer != os.Stderr {
+		t.Fatal("the CLI profile must leave stdout available for command output")
+	}
+	var b bytes.Buffer
+	log := New(WithWriter(&b))
+	log.Debug("hidden")
+	log.Info("done", "count", 3)
+	if got := b.String(); got != "level=INFO msg=done count=3\n" {
+		t.Fatalf("unexpected CLI output: %q", got)
+	}
+
+	b.Reset()
+	New(WithWriter(&b), WithLogLevel(DEBUG)).Debug("visible")
+	if got := b.String(); got != "level=DEBUG msg=visible\n" {
+		t.Errorf("unexpected level override: %q", got)
+	}
+}
 
 func TestStdioLogger(t *testing.T) {
 	b := &bytes.Buffer{}

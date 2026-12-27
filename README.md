@@ -25,9 +25,10 @@
 
 ## Inspiration
 
-The library enables 0-configuration for [slog](https://pkg.go.dev/log/slog) enabling two logging formats:
+The library enables 0-configuration for [slog](https://pkg.go.dev/log/slog) with three logging formats:
 * Log messages as JSON object compatible with CloudWatch for production.
 * Log messages as colored text and JSON for development
+* Log messages as plain text for command-line applications.
 
 ```
 2023-10-26 19:12:44.709 +0300 EEST:
@@ -166,10 +167,19 @@ slog.SetDefault(log.New())
 
 The default configuration works out-of-the-box, automatically adapting to the runtime environment. Adjust it Using functional option pattern, see all configuration options and presets [here](./options.go).
 
-The default log level is `INFO` and log messages are emitted to standard error (`os.Stderr`). Use environment variable `CONFIG_LOG_LEVEL` to change log level of the application at runtime:
+For command-line applications, set `CONFIG_LOG_PROFILE=CLI` outside AWS Lambda or use
+`slog.New(log.NewCLIHandler())` directly. This profile writes one plain-text line per
+record to standard error, leaving standard output available for pipes. It defaults
+to `INFO` and omits timestamps, source locations and ANSI colors.
+
+```text
+level=INFO msg=done count=3
+```
+
+Use `CONFIG_LOG_LEVEL` to change the log level at runtime:
 
 ```bash
-export CONFIG_LOGGER_LEVEL=WARN
+export CONFIG_LOG_LEVEL=WARN
 ```
 
 Note: the environemnt configuration is case sensitive, all caps is required. 
